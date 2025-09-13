@@ -1,0 +1,184 @@
+menu "ESP32-LyraTD-SYNA Board Configuration"
+
+    config AUDIO_BOARD_ESP32_LYRATD_SYNA
+        bool
+        default y
+        help
+            Select ESP32-LyraTD-SYNA as the audio board
+
+    config ESP32_LYRATD_SYNA_BOARD_NAME
+        string "Board Name"
+        default "ESP32-LyraTD-SYNA"
+        depends on AUDIO_BOARD_ESP32_LYRATD_SYNA
+        help
+            Name of the ESP32-LyraTD-SYNA audio development board
+
+    menu "Audio Codec Configuration"
+        depends on AUDIO_BOARD_ESP32_LYRATD_SYNA
+
+        config ESP32_LYRATD_SYNA_CODEC_CX22721
+            bool "Enable CX22721 Audio Codec"
+            default y
+            help
+                Enable Synaptics CX22721 audio codec support
+
+        config ESP32_LYRATD_SYNA_CODEC_I2C_ADDR
+            hex "CX22721 I2C Address"
+            default 0x14
+            depends on ESP32_LYRATD_SYNA_CODEC_CX22721
+            help
+                I2C address for CX22721 audio codec
+
+    endmenu
+
+    menu "DSP Configuration"
+        depends on AUDIO_BOARD_ESP32_LYRATD_SYNA
+
+        config ESP32_LYRATD_SYNA_DSP_CX20921
+            bool "Enable CX20921 AudioSmart DSP"
+            default y
+            help
+                Enable Synaptics CX20921 AudioSmart voice DSP
+
+        config ESP32_LYRATD_SYNA_DSP_I2C_ADDR
+            hex "CX20921 I2C Address"
+            default 0x41
+            depends on ESP32_LYRATD_SYNA_DSP_CX20921
+            help
+                I2C address for CX20921 AudioSmart DSP
+
+        config ESP32_LYRATD_SYNA_DSP_DMIC_MODE
+            bool "Enable DMIC Mode"
+            default y
+            depends on ESP32_LYRATD_SYNA_DSP_CX20921
+            help
+                Configure CX20921 as DMIC device per Conexant guidelines
+
+        config ESP32_LYRATD_SYNA_DSP_WAKEWORD
+            bool "Enable Wake Word Detection"
+            default y
+            depends on ESP32_LYRATD_SYNA_DSP_CX20921
+            help
+                Enable wake word detection functionality
+
+    endmenu
+
+    menu "I2S Audio Configuration"
+        depends on AUDIO_BOARD_ESP32_LYRATD_SYNA
+
+        config ESP32_LYRATD_SYNA_I2S_SAMPLE_RATE
+            int "Default Sample Rate (Hz)"
+            default 16000
+            range 8000 48000
+            help
+                Default I2S sample rate, optimized for voice at 16kHz
+
+        choice ESP32_LYRATD_SYNA_I2S_BITS
+            prompt "I2S Bits Per Sample"
+            default ESP32_LYRATD_SYNA_I2S_BITS_32
+
+            config ESP32_LYRATD_SYNA_I2S_BITS_16
+                bool "16 bits"
+            config ESP32_LYRATD_SYNA_I2S_BITS_24
+                bool "24 bits" 
+            config ESP32_LYRATD_SYNA_I2S_BITS_32
+                bool "32 bits"
+        endchoice
+
+        config ESP32_LYRATD_SYNA_I2S_CHANNELS
+            int "I2S Channels"
+            default 2
+            range 1 2
+            help
+                Number of I2S channels (1=mono, 2=stereo)
+
+    endmenu
+
+    menu "GPIO Pin Configuration" 
+        depends on AUDIO_BOARD_ESP32_LYRATD_SYNA
+
+        config ESP32_LYRATD_SYNA_I2C_SDA_PIN
+            int "I2C SDA Pin"
+            default 18
+            range 0 39
+            help
+                GPIO pin for I2C SDA signal
+
+        config ESP32_LYRATD_SYNA_I2C_SCL_PIN
+            int "I2C SCL Pin"
+            default 23
+            range 0 39
+            help
+                GPIO pin for I2C SCL signal
+
+        config ESP32_LYRATD_SYNA_I2S_BCLK_PIN
+            int "I2S Bit Clock Pin"
+            default 5
+            range 0 39
+            help
+                GPIO pin for I2S bit clock
+
+        config ESP32_LYRATD_SYNA_I2S_LRCLK_PIN
+            int "I2S LR Clock Pin"
+            default 25
+            range 0 39
+            help
+                GPIO pin for I2S LR clock
+
+        config ESP32_LYRATD_SYNA_I2S_DOUT_PIN
+            int "I2S Data Out Pin"
+            default 26
+            range 0 39
+            help
+                GPIO pin for I2S data output
+
+        config ESP32_LYRATD_SYNA_I2S_DIN_PIN
+            int "I2S Data In Pin"
+            default 35
+            range 0 39
+            help
+                GPIO pin for I2S data input
+
+    endmenu
+
+    menu "Advanced Configuration"
+        depends on AUDIO_BOARD_ESP32_LYRATD_SYNA
+
+        config ESP32_LYRATD_SYNA_PA_ENABLE_PIN
+            int "Power Amplifier Enable Pin"
+            default 22
+            range 0 39
+            help
+                GPIO pin to control power amplifier
+
+        config ESP32_LYRATD_SYNA_CODEC_PWR_PIN
+            int "Codec Power Pin"
+            default 12
+            range 0 39
+            help
+                GPIO pin to control codec power
+
+        config ESP32_LYRATD_SYNA_DSP_RST_PIN
+            int "DSP Reset Pin"
+            default 21
+            range 0 39
+            help
+                GPIO pin for DSP reset control
+
+        config ESP32_LYRATD_SYNA_DSP_WAKEUP_PIN
+            int "DSP Wake-up Pin"
+            default 2
+            range 0 39
+            help
+                GPIO pin for DSP wake-up control
+
+        config ESP32_LYRATD_SYNA_LED_NUM
+            int "Number of LEDs"
+            default 12
+            range 0 32
+            help
+                Number of LEDs in the LED ring
+
+    endmenu
+
+endmenu

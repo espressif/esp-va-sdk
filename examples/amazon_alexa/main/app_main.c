@@ -30,6 +30,8 @@
 #include <app_prov.h>
 #include "app_auth.h"
 #include <avs_config.h>
+#include "i2c_debug.h"
+#include "lyratd_syna_board.h"
 
 #ifdef CONFIG_ALEXA_ENABLE_EQUALIZER
 #include "alexa_equalizer.h"
@@ -82,7 +84,35 @@ void app_main()
     app_prov_init();
     app_wifi_init_wifi_reset();
 
-    va_board_init(); /* Initialize media_hal, media_hal_playback, board buttons and led patters */
+    /* Initialize LyraTD-SYNA board with CX22721 codec and CX20921 DSP */
+    ESP_LOGI(TAG, "Initializing ESP32-LyraTD-SYNA board...");
+    esp_err_t board_ret = lyratd_syna_board_init();
+    if (board_ret == ESP_OK) {
+        ESP_LOGI(TAG, "✅ LyraTD-SYNA board initialization successful");
+        
+        // Initialize codec
+        board_ret = lyratd_syna_codec_init();
+        if (board_ret == ESP_OK) {
+            ESP_LOGI(TAG, "✅ CX22721 codec initialized");
+        } else {
+            ESP_LOGW(TAG, "⚠️ CX22721 codec initialization failed - continuing with fallback");
+        }
+        
+        // Initialize DSP
+        board_ret = lyratd_syna_dsp_init();
+        if (board_ret == ESP_OK) {
+            ESP_LOGI(TAG, "✅ CX20921 DSP initialized");
+        } else {
+            ESP_LOGW(TAG, "⚠️ CX20921 DSP initialization failed - continuing with fallback");
+        }
+    } else {
+        ESP_LOGW(TAG, "⚠️ LyraTD-SYNA board init failed, falling back to original board init");
+        va_board_init(); /* Fallback to original board initialization */
+    }
+    
+    /* LyraTD-SYNA Hardware Diagnostic */
+    lyratd_syna_hardware_check();
+    
     va_button_init();
     va_led_init();
 
